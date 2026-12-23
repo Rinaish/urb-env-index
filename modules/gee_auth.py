@@ -1,25 +1,23 @@
 import ee
-from .load_vector import get_path
+from config import AUTH_MODE, PROJECT_ID
 
 _initialized = False
 
 def  initialize_ee():
-    auth_mode = get_path('GEE_AUTH_MODE')
-    project_id = get_path('PROJECT_ID')
     global _initialized
 
     if _initialized:
         return ee
 
     try:
-        ee.Initialize(project=project_id)
+        ee.Initialize(project=PROJECT_ID)
         print('EE initialization successfull')
 
     except Exception:
         try:
             print('Starting EE authentification')
-            ee.Authenticate(auth_mode=auth_mode)
-            ee.Initialize(project=project_id)
+            ee.Authenticate(auth_mode=AUTH_MODE)
+            ee.Initialize(project=PROJECT_ID)
 
         except Exception as e:
             print(f'Authentication error: {e}')

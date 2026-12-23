@@ -2,7 +2,7 @@ import geopandas as gpd
 import geemap
 import ee
 
-from config import AIR_COMPONENT, WGS84, UTM
+from settings import AIR_COMPONENT, WGS84, UTM
 
 
 def min_max_norm(col, stimulating=False):

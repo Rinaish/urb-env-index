@@ -1,16 +1,11 @@
-import geopandas as gpd
 import geemap
 import click
-import state
 
-from dotenv import load_dotenv
-load_dotenv()
-from modules import initialize_ee, form_task, export_all_images, get_path
-from config import PRE_CONFIG
+from modules import initialize_ee, form_task, export_all_images, load_vectors
+from settings import PRE_CONFIG
+from config import save_state, load_region
 
 ee = initialize_ee()
-
-PROJECT_ID = get_path('PROJECT_ID')
 
 def mask_S2(image):
     qa = image.select('QA60')
@@ -112,21 +107,24 @@ def compute_lst(districts_ee):
 
     return lst_filled
 
+
 @click.command()
 @click.option('--region', type=str, default=None, help='The name of the region')
 @click.option('--force', '-f', is_flag=True, help='Forcefully overwrite the assets')
 def main(region, force):
     if region:
-        state.save_state(region)
+        save_state(region)
     else:
-        region = state.load_region()
+        region = load_region()
         click.echo(f'Running for {region}')
 
-    try:
-        districts_gdf = gpd.read_file(get_path('LOC_DISTR_GDF'))
+
+    districts_gdf = load_vectors().get('districts_gdf')
+
+    if districts_gdf:
         districts_ee = geemap.gdf_to_ee(districts_gdf)
-    except:
-        print('Region polygons not found in environment variables or the data folder')
+    else:
+        print('Vector layers not found')
         return
 
     s2_image = get_image(districts_ee, 'COPERNICUS/S2_SR_HARMONIZED')

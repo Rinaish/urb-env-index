@@ -1,13 +1,10 @@
-import os
 import click
-import state
 
-from dotenv import load_dotenv
-load_dotenv()
 from modules import initialize_ee, load_vectors, load_rasters, ensure_spatial_overlap
 from modules.criteria import *
 from modules.env_pipeline import *
-from config import CMAPS
+from settings import CMAPS
+from config import OUTPUT_DIR, save_state, load_region
 
 
 @click.command()
@@ -16,18 +13,18 @@ def main(region):
     initialize_ee()
 
     if region:
-        state.save_state(region)
+        save_state(region)
     else:
-        region = state.load_region()
+        region = load_region()
         click.echo(f'Running for {region}')
 
     vectors = load_vectors()
     rasters = load_rasters(region)
-    output = f'results/{region}'
+    out_dir = OUTPUT_DIR / region
 
     if not vectors or not rasters:
         print('Please obtain all of the required input data. Run preprocess.py if ee assets are absent')
-
+        
         return
     else:
         data = vectors | rasters
@@ -55,22 +52,24 @@ def main(region):
     normalized_gdf = normalize_criteria(merged_gdf)
     normalized_gdf = calc_composiite_score(normalized_gdf)
 
-    save_results('norm_', normalized_gdf, output)
+    save_results(normalized_gdf, out_dir)
 
     results['total_score'] = calc_composiite_score(normalized_gdf)
 
-    os.makedirs(f'{output}/figures', exist_ok=True)
+    # Saving maps
+    fig_dir = out_dir / 'figures'
+    fig_dir.mkdir(parents=True, exist_ok=True)
 
     for crit in CRITERIA:
         plot_map(
             normalized_gdf,
             col=f'norm_{crit}',
-            output=f'{output}/figures/{crit}.png',
+            output=fig_dir / f'{crit}.png',
             region=region,
             cmap=CMAPS.get(crit)
         )
         
-    print(f'Done! Results saved to {output}')
+    print(f'Done! Results saved to {out_dir}')
 
 
 if __name__ == '__main__':

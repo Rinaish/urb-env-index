@@ -1,35 +1,10 @@
-import os
 import geopandas as gpd
-
-from config import UTM
-
-
-def get_path(data_path):
-    value = os.getenv(data_path)
-
-    if value == None:
-        raise ValueError(f'{data_path} not found in environment variables')
-    
-    return value
+from settings import UTM
+from config import LOC_DISTR, LOC_ROADS
 
 
-def _check_loc_files():
-    missing = []
-
-    loc_files = {
-        key: get_path(key)
-        for key in os.environ.keys() if key.startswith('LOC_')
-    }
-
-    for path in loc_files.values():
-        if not os.path.isfile(path):
-            missing.append(path)
-
-    return missing
-
-
-def _load_vector_layer(file_name, need_name=False):
-    gdf = gpd.read_file(get_path(file_name)).to_crs(UTM)
+def _process_vector(file, need_name=False):
+    gdf = gpd.read_file(file).to_crs(UTM)
     gdf['geometry'] = gdf['geometry'].make_valid()
     gdf = gdf[~gdf.geometry.is_empty].copy()
 
@@ -43,7 +18,6 @@ def _load_vector_layer(file_name, need_name=False):
 
         return gdf[['geometry', 'name']]
     else:
-
         return gdf[['geometry']]
 
 
@@ -68,14 +42,15 @@ def ensure_spatial_overlap(districts_gdf, ee_image):
 
 
 def load_vectors():
-    missing = _check_loc_files()
-    if missing:
-        for path in missing:
-            print(f"File {path} not found")
+    missing = [p for p in (LOC_DISTR, LOC_ROADS) if not p.is_file()]
 
-        return None
+    if missing:
+        for p in missing:
+            print(f'File {p} not found')
+
+        return {}
     else:
         return {
-            'districts_gdf': _load_vector_layer('LOC_DISTR_GDF', need_name=True),
-            'roads': _load_vector_layer('LOC_ROADS')
+            'districts_gdf': _process_vector(LOC_DISTR, need_name=True),
+            'roads': _process_vector(LOC_ROADS)
         }

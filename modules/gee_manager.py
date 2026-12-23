@@ -1,15 +1,11 @@
 import time
 import ee
 
-from dotenv import load_dotenv
-load_dotenv()
-from .load_vector import get_path
-from config import WGS84, REQUIRED_ASSETS
-
-_PROJECT_ID = get_path('PROJECT_ID')
+from config import PROJECT_ID
+from settings import WGS84, REQUIRED_ASSETS
 
 def _load_asset(region, asset_name=None):
-    asset_path = f'projects/{_PROJECT_ID}/assets/{region}_images'
+    asset_path = f'projects/{PROJECT_ID}/assets/{region}_images'
 
     if asset_name:
         return f'{asset_path}/{asset_name}'
