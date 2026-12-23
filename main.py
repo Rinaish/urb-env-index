@@ -2,7 +2,7 @@ import click
 
 from modules import initialize_ee, load_vectors, load_rasters, ensure_spatial_overlap
 from modules.criteria import *
-from modules.env_pipeline import *
+from modules.scoring import *
 from settings import CMAPS
 from config import OUTPUT_DIR, save_state, load_region
 

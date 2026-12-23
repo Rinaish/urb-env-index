@@ -1,8 +1,10 @@
 import time
 import ee
 
-from config import PROJECT_ID
+from config import PROJECT_ID, AUTH_MODE
 from settings import WGS84, REQUIRED_ASSETS
+
+_initialized = False
 
 def _load_asset(region, asset_name=None):
     asset_path = f'projects/{PROJECT_ID}/assets/{region}_images'
@@ -88,6 +90,30 @@ def _export_tracking(tasks: list):
         time.sleep(10)
 
     print(f"\nExport to GEE completed")
+
+
+def  initialize_ee():
+    global _initialized
+
+    if _initialized:
+        return ee
+
+    try:
+        ee.Initialize(project=PROJECT_ID)
+        print('EE initialization successfull')
+
+    except Exception:
+        try:
+            print('Starting EE authentification')
+            ee.Authenticate(auth_mode=AUTH_MODE)
+            ee.Initialize(project=PROJECT_ID)
+
+        except Exception as e:
+            print(f'Authentication error: {e}')
+            raise
+
+    _initialized = True
+    return ee
 
 
 def form_task(region_name, districts_ee, image, crit, scale):

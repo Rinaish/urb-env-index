@@ -1,6 +1,4 @@
-import os
 import matplotlib.pyplot as plt
-
 from .criteria import min_max_norm
 from settings import CRITERIA
 from config import OUTPUT_DIR
@@ -62,25 +60,6 @@ def save_results(gdf, out_dir=OUTPUT_DIR, prefix='norm_'):
 
     df[left_cols + raw_cols].to_csv(tables_dir / 'raw_values.csv', index=False, encoding='utf-8-sig')
     df[left_cols + norm_cols].to_csv(tables_dir / 'norm_values.csv', index=False, encoding='utf-8-sig')
-
-
-# def save_results(prefix, gdf, output):
-#     os.makedirs(f'{output}/tables', exist_ok=True)
-#     os.makedirs(f'{output}/geopackages', exist_ok=True)
-
-#     left_cols = ['name', 'area_ha']
-#     gdf.to_file(f'{output}/geopackages/total_score.gpkg', driver='GPKG')
-
-#     df = gdf.drop(columns='geometry')
-#     other = [c for c in df.columns if c not in left_cols]
-
-#     norm_cols = [c for c in other if     c.startswith(prefix)]
-#     raw_cols  = [c for c in other if not c.startswith(prefix)]
-
-#     df[left_cols + raw_cols].to_csv(f'{output}/tables/raw_values.csv',
-#                                      index=False, encoding='utf-8-sig')
-#     df[left_cols + norm_cols].to_csv(f'{output}/tables/norm_values.csv',
-#                                      index=False, encoding='utf-8-sig')
 
 
 def plot_map(gdf, col, output, region, cmap):
