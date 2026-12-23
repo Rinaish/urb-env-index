@@ -1,4 +1,4 @@
-# __Оценка состояния окружающей среды городских районов на основе ДЗЗ__
+# __Оценка состояния окружающей среды городских районов на основе данных ДЗЗ__
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![Google Earth Engine](https://img.shields.io/badge/Google%20Earth%20Engine-4285F4?logo=googleearthengine&logoColor=white)
 ![GeoPandas](https://img.shields.io/badge/GeoPandas-139C5A?logo=pandas&logoColor=white)

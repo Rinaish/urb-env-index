@@ -75,7 +75,7 @@ _You can obtain these layers from OpenStreetMap using QGIS (OSM plugin) or via t
 
 __Rasters__
 
-Rasters are exported once to GEE Assets via the [preprocessing.py](preprocessing.py)
+Rasters are exported once to GEE Assets via the [preprocess.py](preprocess.py)
 ```bash
 python preprocessing.py --region example_region
 ```
