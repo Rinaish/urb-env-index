@@ -20,5 +20,3 @@ results/SAO/*
 !results/SAO/figures/
 results/SAO/figures/*
 !results/SAO/figures/total_score.png
-
-.state.json
